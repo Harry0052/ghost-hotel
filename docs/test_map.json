@@ -1,0 +1,59 @@
+{
+	"title": "Ghost Hotel",
+	"sweeps": [
+		{"label": "Every guest is a fair puzzle (content report)", "file": "docs/hotel_report.txt", "prefixes": ["RESULT:"], "ok_pattern": "every guest fits exactly one room"}
+	],
+	"blueprint": [
+		{"id": "T01", "text": "Wrong room shows explanation.",
+			"how": "Every guest is checked against every room that doesn't suit them: the explanation names the room and the need or dislike at fault. On screen, the note shows it, the right room is ringed, and the guest's card names it.",
+			"tests": ["test_hotel.gd::test_t01_a_wrong_room_is_explained_and_costs_nothing", "test_flow.gd::test_full_screen_flow_and_state_machine"],
+			"bot": ["she won't stay in the Music Room", "the note says why", "the Library is ringed", "her card now says where to try"]},
+		{"id": "T02", "text": "Guest state survives pause/reopen.",
+			"tests": ["test_hotel.gd::test_t02_guests_survive_pause_and_reopen_exactly", "test_flow.gd::test_full_screen_flow_and_state_machine", "test_hotel.gd::test_a_damaged_save_is_repaired"],
+			"bot": ["the photo order is on disk exactly", "the back button pauses", "coming back, the photos are as they were left"]},
+		{"id": "T03", "text": "Keepsakes cannot be claimed twice.",
+			"how": "A keepsake waits from the moment its guest moves on until it is claimed - by the farewell (played or skipped) or by a tap - and then can never be claimed again. A damaged save can neither double it nor lose it.",
+			"tests": ["test_hotel.gd::test_t03_a_keepsake_is_claimed_once", "test_hotel.gd::test_random_play_never_breaks_the_hotel", "test_flow.gd::test_full_screen_flow_and_state_machine"],
+			"bot": ["her keepsake is kept", "taking it again does nothing (T03)", "played out, it keeps the keepsake too"]},
+		{"id": "T04", "text": "Room assignments cannot overlap.",
+			"how": "Who is in a room is worked out from where each guest is staying, never stored twice; a taken room is refused with the name of who is there; a damaged save with two guests in one room is repaired; random play checks it after every action.",
+			"tests": ["test_hotel.gd::test_t04_a_room_holds_one_guest", "test_hotel.gd::test_random_play_never_breaks_the_hotel"],
+			"bot": ["Fern can't share it", "the note says it's taken"]},
+		{"id": "T05", "text": "Chapter completion based on actual guests.",
+			"how": "A chapter is done only when every one of its guests has moved on, checked from the guests themselves; a save claiming done chapters counts for nothing, and the next floor can't be restored before.",
+			"tests": ["test_hotel.gd::test_t05_a_chapter_is_done_only_when_its_guests_have_moved_on", "test_hotel.gd::test_random_play_never_breaks_the_hotel", "test_flow.gd::test_full_screen_flow_and_state_machine"],
+			"bot": ["two of three: not yet", "the goal shows two of three", "with Fern gone the floor is at peace"]},
+		{"id": "T06", "text": "Animations can be skipped.",
+			"how": "The three animations (guests arriving, a guest moving on, a floor restored) are presentation only: the rules have already happened. Any tap, the Skip button or the back button ends one at once, exactly as if it had played out; with Reduce motion on they take no time at all.",
+			"tests": ["test_hotel.gd::test_t06_nothing_in_the_rules_waits_for_an_animation", "test_flow.gd::test_full_screen_flow_and_state_machine"],
+			"bot": ["one tap anywhere skips it", "and the three guests are in the lobby", "with a Skip button", "a tap skips to the new guests arriving", "and another skips that too", "no animation to wait for", "the keepsake is already kept"]}
+	],
+	"matrix": [
+		{"case": "Cold start", "tests": ["test_flow.gd::test_full_screen_flow_and_state_machine"], "bot": ["a new player is offered PLAY"]},
+		{"case": "First tutorial", "how": "Three guided steps: tap Agatha, drag her to the Library, tap her to help.", "bot": ["a first visit is guided", "the guide points at Agatha", "the guide shows where to drag her", "the guide's last step", "the guide is done after three steps", "and that is saved"]},
+		{"case": "Interruption / phone call", "how": "Simulated: the OS 'focus out' notification is sent mid-puzzle. A real call needs a device.", "bot": ["the photo order is on disk exactly"]},
+		{"case": "App background then resume", "bot": ["the photo order is on disk exactly", "coming back, the photos are as they were left"], "tests": ["test_kit.gd::test_flush_saves_every_change_even_without_commit", "test_flow.gd::test_full_screen_flow_and_state_machine"]},
+		{"case": "Rapid double tapping", "how": "One tap skips one animation (a touch and its emulated click are not counted twice); a keepsake claimed twice counts once; a room taken is refused; a closing dialog ignores taps; random presses are part of the soak.", "tests": ["test_hotel.gd::test_t03_a_keepsake_is_claimed_once", "test_hotel.gd::test_t04_a_room_holds_one_guest"], "bot": ["a tap skips to the new guests arriving"], "soak": true},
+		{"case": "Swipe off-screen", "how": "A guest dropped anywhere but a room floats back to the lobby; the soak drags touches past the edges of the screen.", "soak": true},
+		{"case": "Orientation / aspect mismatch", "how": "Portrait is locked in the project settings; layouts are checked from 9:16 phones to a 3:4 tablet.", "sizes": 4},
+		{"case": "30 fps vs 60 fps", "how": "Nothing in the rules depends on time: every rule is an action on saved state; animations only show what has already happened."},
+		{"case": "Mute and reduced motion", "tests": ["test_kit.gd::test_music_and_sound_volumes_are_independent_and_can_mute", "test_kit.gd::test_reduce_motion_switch_disables_slow_motion"], "bot": ["reduce-motion toggle switches on", "dragging the SFX slider lowers the volume", "no animation to wait for"]},
+		{"case": "No connectivity", "how": "No script uses a network API and the Android export requests no network permission.", "tests": ["test_kit.gd::test_game_needs_no_network"]},
+		{"case": "Invalid save file", "tests": ["test_save_store.gd::test_corrupt_main_file_recovers_from_backup", "test_save_store.gd::test_unreadable_save_resets_to_defaults_without_crashing", "test_save_store.gd::test_invalid_fields_are_repaired_field_by_field", "test_hotel.gd::test_a_damaged_save_is_repaired"]},
+		{"case": "Full replay / reset", "tests": ["test_kit.gd::test_reset_progress_clears_progress_but_keeps_settings", "test_flow.gd::test_full_screen_flow_and_state_machine"]},
+		{"case": "Completion twice in one frame", "how": "A guest who has moved on has no puzzle left to solve again; a keepsake claimed twice counts once; a chapter announces itself once.", "tests": ["test_hotel.gd::test_t03_a_keepsake_is_claimed_once", "test_hotel.gd::test_t05_a_chapter_is_done_only_when_its_guests_have_moved_on"]},
+		{"case": "Launch on small screen", "bot_label": "360x640"},
+		{"case": "Larger text", "large_text": true, "tests": ["test_kit.gd::test_larger_text_scales_fonts"]},
+		{"case": "Random stress", "how": "Extra to the blueprint's list: twenty runs of six hundred random check-ins, puzzle moves, claims, restorations and purchases, checking after every action that no room holds two guests, gratitude never goes negative and chapter completion matches the guests - and that the hotel can always still be finished.", "tests": ["test_hotel.gd::test_random_play_never_breaks_the_hotel"]},
+		{"case": "Gratitude never softlocks a floor (found in testing)", "how": "Spending on furniture could have left the next floor unaffordable; the shop now keeps back what the next floor needs.", "tests": ["test_hotel.gd::test_furniture_never_eats_the_next_floor", "test_hotel.gd::test_the_gratitude_adds_up"], "bot": ["the chandelier would eat into the next floor: refused"]},
+		{"case": "Confusing rooms (blueprint risk)", "how": "Every feature is an icon and a word; each guest fits exactly one room in the hotel, and most have a tempting near miss on their floor that the explanation sorts out.", "tests": ["test_hotel.gd::test_every_guest_fits_exactly_one_room_on_their_own_floor"]},
+		{"case": "Thin repetitive puzzles (blueprint risk)", "how": "Two puzzle types; every wrong object has its own reason; photos are never dealt already in order.", "tests": ["test_hotel.gd::test_every_puzzle_is_well_made"]}
+	],
+	"not_tested": [
+		"Play on a physical phone, and watching new players.",
+		"Sound by ear. Levels, lengths and the loop seam were checked numerically only.",
+		"iOS export (needs macOS and Xcode) and release-signed Android builds.",
+		"The web build was exported but not opened in a browser for this report.",
+		"Device rotation, incoming calls and low-memory kills on real hardware (the app-pause path was simulated)."
+	]
+}

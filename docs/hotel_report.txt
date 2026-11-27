@@ -1,0 +1,15 @@
+Ghost Hotel content report: every guest as a puzzle.
+
+  Agatha Pennywhistle    OK    room: library; tempting on the floor: Conservatory; wrong rooms explained: yes; puzzle: place 1 of 4 objects, 3 wrong ones explained; reference player: helped
+  Bartholomew Keys       OK    room: music_room; tempting on the floor: Library; wrong rooms explained: yes; puzzle: sort 4 photos; reference player: helped
+  Fern Mossley           OK    room: conservatory; tempting on the floor: Library; wrong rooms explained: yes; puzzle: place 1 of 4 objects, 3 wrong ones explained; reference player: helped
+  Rosalind Butterworth   OK    room: kitchen; tempting on the floor: Bathhouse; wrong rooms explained: yes; puzzle: sort 4 photos; reference player: helped
+  Pip                    OK    room: nursery; tempting on the floor: Bathhouse; wrong rooms explained: yes; puzzle: place 1 of 4 objects, 3 wrong ones explained; reference player: helped
+  Captain Horace Brine   OK    room: bathhouse; tempting on the floor: none; wrong rooms explained: yes; puzzle: sort 4 photos; reference player: helped
+  Professor Celeste Starling OK    room: observatory; tempting on the floor: Attic; wrong rooms explained: yes; puzzle: place 1 of 4 objects, 3 wrong ones explained; reference player: helped
+  Duchess Marguerite     OK    room: ballroom; tempting on the floor: Attic; wrong rooms explained: yes; puzzle: sort 4 photos; reference player: helped
+  Ambrose Thistlewood    OK    room: attic; tempting on the floor: Observatory; wrong rooms explained: yes; puzzle: place 1 of 4 objects, 3 wrong ones explained; reference player: helped
+
+  Whole hotel, reference player: 9 of 9 guests at peace, 9 keepsakes, 5 furniture, 3 elevator skins, 0 gratitude left
+
+RESULT: every guest fits exactly one room on their floor, every wrong room is explained, every puzzle is fair, and the gratitude pays for the whole hotel

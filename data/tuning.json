@@ -1,0 +1,6 @@
+{
+ "_comment": "Numbers not tied to one guest. Gratitude: what a guest gives when they move on. The three animations (a guest arriving, a guest moving on, a floor being restored) can always be skipped with a tap, and are instant with reduce motion on (blueprint T06); the rules never wait for them.",
+ "gratitude_per_guest": 30,
+ "anim": {"arrive": 1.6, "farewell": 3.4, "floor": 2.6},
+ "drag_pick_radius": 42.0
+}
